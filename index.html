@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Worked Out: maths, science and homework tutor</title>
+<meta name="claude:search" content="An AI tutor for students. Type any maths, physics, chemistry, biology or general homework question and get a step-by-step worked solution, a check of the answer and the reasoning. Has a hint-first mode and follow-up questions. Styled like graph paper. Also known as a homework helper, maths solver or study assistant.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fb;--grid:#dde6f2;--paper:#fff;--ink:#14213d;--muted:#55657f;--line:#c5d1e3;--accent:#1d4ed8;--onaccent:#fff;--mark:#c62f2a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1526;--grid:#192540;--paper:#162038;--ink:#e6ecf7;--muted:#9aa9c4;--line:#2b3b5e;--accent:#7aa2ff;--onaccent:#0e1526;--mark:#ff7a70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1526;--grid:#192540;--paper:#162038;--ink:#e6ecf7;--muted:#9aa9c4;--line:#2b3b5e;--accent:#7aa2ff;--onaccent:#0e1526;--mark:#ff7a70;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:400 1.0625rem/1.6 "Source Serif 4",Georgia,serif}
+.wrap{max-width:720px;margin:0 auto;padding:2rem 1.1rem 4rem}
+h1{font:700 clamp(2.2rem,7vw,3.2rem)/1.05 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 .6rem}
+.lede{margin:0 0 1.6rem;color:var(--muted);max-width:52ch}
+.ui,button,label{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem}
+#empty p{margin:0 0 .7rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+button{font-size:.95rem;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;min-height:40px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#thread{display:flex;flex-direction:column;gap:.9rem;margin-bottom:1rem}
+.q{align-self:flex-end;max-width:88%;background:var(--ink);color:var(--bg);border-radius:12px 12px 2px 12px;padding:.6rem .95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.a{background:var(--paper);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:.6rem 1.1rem;overflow-wrap:anywhere}
+.a p{margin:.55rem 0;white-space:pre-wrap}
+.a h3{font:700 1.05rem/1.3 "Bricolage Grotesque",system-ui,sans-serif;margin:1.1rem 0 .2rem}
+.a ul,.a ol{margin:.4rem 0;padding-left:1.4rem}
+.a p.final{border:2px solid var(--mark);border-radius:8px;padding:.5rem .8rem;font-weight:600;margin:1rem 0 .6rem}
+.a p.err{color:var(--mark);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.7rem}
+.row span{font-size:.9rem;color:var(--muted);margin-right:.2rem}
+textarea{width:100%;min-height:6.5rem;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem}
+.actions{display:flex;align-items:center;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+#go{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:700;border-radius:8px;padding:.5rem 1.2rem}
+#go:disabled{opacity:.55;cursor:not-allowed}
+#note{font-size:.9rem;color:var(--muted);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+#reset{border-radius:8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Worked Out</h1>
+  <p class="lede">Ask a maths, science or homework question. You get the steps, a check of the answer and the reasoning behind it.</p>
+
+  <section id="thread" aria-label="Conversation"></section>
+
+  <section id="empty" class="card" style="margin-bottom:1rem">
+    <p>Try one of these, or type your own.</p>
+    <div class="chips">
+      <button type="button">Solve 3x² − 5x − 2 = 0</button>
+      <button type="button">A 2 kg ball falls from 20 m. How fast is it moving when it lands?</button>
+      <button type="button">Balance: Fe + O₂ → Fe₂O₃</button>
+      <button type="button">Prove that the angles of a triangle add up to 180°</button>
+      <button type="button">How does a cell make ATP?</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Ask a question">
+    <div class="row" id="subjects" role="group" aria-label="Subject">
+      <span>Subject</span>
+      <button type="button" data-v="Any subject" aria-pressed="true">Any</button>
+      <button type="button" data-v="Maths" aria-pressed="false">Maths</button>
+      <button type="button" data-v="Physics" aria-pressed="false">Physics</button>
+      <button type="button" data-v="Chemistry" aria-pressed="false">Chemistry</button>
+      <button type="button" data-v="Biology" aria-pressed="false">Biology</button>
+    </div>
+    <div class="row" id="modes" role="group" aria-label="Answer style">
+      <span>Show me</span>
+      <button type="button" data-v="full" aria-pressed="true">Full solution</button>
+      <button type="button" data-v="hint" aria-pressed="false">Hint first</button>
+    </div>
+    <label for="q" class="ui" style="display:block;font-size:.9rem;color:var(--muted);margin-bottom:.3rem">Your question</label>
+    <textarea id="q" placeholder="Type or paste a question. Press Ctrl+Enter to send."></textarea>
+    <div class="actions">
+      <button type="button" id="go">Work it out</button>
+      <button type="button" id="reset" hidden>Start a new question</button>
+      <span id="note" role="status"></span>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+var $ = function(s){return document.querySelector(s);};
+var thread=$("#thread"), box=$("#q"), go=$("#go"), note=$("#note"), empty=$("#empty"), reset=$("#reset");
+var sample=null, busy=false, ctrl=null, subject="Any subject", mode="full", history=[];
+
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function inline(node,t){
+  t.split(/(\*\*[^*]+\*\*)/).forEach(function(part){
+    if(/^\*\*[^*]+\*\*$/.test(part)){var b=document.createElement("strong");b.textContent=part.slice(2,-2);node.appendChild(b);}
+    else if(part){node.appendChild(document.createTextNode(part));}
+  });
+}
+function render(root,md){
+  root.textContent="";
+  var list=null;
+  md.split("\n").forEach(function(raw){
+    var line=raw.replace(/\s+$/,""), m;
+    if(!line.trim()){list=null;return;}
+    if((m=line.match(/^#{1,4}\s+(.*)/))){list=null;var h=el("h3");inline(h,m[1]);root.appendChild(h);}
+    else if((m=line.match(/^\s*[-*]\s+(.*)/))){
+      if(!list||list.tagName!=="UL"){list=el("ul");root.appendChild(list);}
+      var li=el("li");inline(li,m[1]);list.appendChild(li);
+    }
+    else if((m=line.match(/^\s*\d+[.)]\s+(.*)/))){
+      if(!list||list.tagName!=="OL"){list=el("ol");root.appendChild(list);}
+      var li2=el("li");inline(li2,m[1]);list.appendChild(li2);
+    }
+    else{list=null;var p=el("p",/^\**Answer:/i.test(line)?"final":"");inline(p,line);root.appendChild(p);}
+  });
+}
+function pick(id,cb){
+  var g=$(id);
+  g.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    g.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    cb(b.dataset.v);
+  });
+}
+pick("#subjects",function(v){subject=v;});
+pick("#modes",function(v){mode=v;});
+empty.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  box.value=b.textContent;box.focus();
+});
+reset.addEventListener("click",function(){
+  if(busy)return;
+  history=[];thread.textContent="";empty.hidden=false;reset.hidden=true;box.value="";box.focus();
+});
+
+async function send(){
+  if(busy){if(ctrl)ctrl.abort();return;}
+  var text=box.value.trim();
+  if(!text)return;
+  empty.hidden=true;reset.hidden=false;box.value="";note.textContent="";
+  var q=el("div","q",text), a=el("div","a");
+  a.appendChild(el("p","","Working it out…"));a.setAttribute("aria-busy","true");
+  thread.appendChild(q);thread.appendChild(a);
+  q.scrollIntoView({block:"start",behavior:"smooth"});
+  var tag="[Subject: "+subject+". "+(mode==="hint"?"Hint only.":"Full solution.")+"]";
+  history.push({role:"user",content:tag+" "+text});
+  busy=true;ctrl=new AbortController();go.textContent="Stop";go.disabled=false;
+  try{
+    var resp=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history}),signal:ctrl.signal});
+    var j=await resp.json().catch(function(){return {};});
+    if(!resp.ok){var er=new Error(j.error||"Server error");er.code=resp.status===429?"rate_limited":"server";throw er;}
+    var r={text:j.text};
+    render(a,r.text);
+    history.push({role:"assistant",content:r.text});
+    box.placeholder="Ask a follow-up, or start a new question.";
+  }catch(e){
+    history.pop();
+    if(e&&e.text){render(a,e.text);}else{a.textContent="";}
+    var msg="Something went wrong. Try sending the question again.";
+    if(e&&e.code==="not_granted")msg="Permission to ask Claude was declined. Reload the page and allow it to continue.";
+    else if(e&&e.code==="rate_limited")msg="Too many requests. Wait a minute, then send again.";
+    else if(e&&e.code==="server")msg=e.message;
+    else if(e&&(e.name==="AbortError"||e.code==="aborted"))msg="Stopped. Your question was not saved in the conversation.";
+    a.appendChild(el("p","err",msg));
+  }finally{
+    busy=false;ctrl=null;go.textContent="Work it out";a.removeAttribute("aria-busy");
+  }
+}
+go.addEventListener("click",send);
+box.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();send();}});
+
+})();
+</script>
+</body>
+</html>
